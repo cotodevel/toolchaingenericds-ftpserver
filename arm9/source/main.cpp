@@ -376,14 +376,17 @@ void process(CSocket2* aConn)
     if(size==0) break;
     if(!check(buffer,"RETR"))
     {
+		writeLogger("RETR. \n");
       restore=0;
     }
     if(check(buffer,"USER"))
     {
+      writeLogger("USER. \n");
       aConn->Send("331 login accepted\r\n");
     }
     else if(check(buffer,"PASS"))
     {
+		writeLogger("PASS. \n");
 		//default directory everytime an user logs in. Otherwise malformed directories happen when retrying an active session 
 		memset(globalPath, 0, sizeof(globalPath));
 		strcpy(globalPath,"/");
@@ -392,10 +395,12 @@ void process(CSocket2* aConn)
     }
     else if(check(buffer,"SYST"))
     {
+		writeLogger("SYST. \n");
       aConn->Send("215 UNIX Type: L8\r\n");
     }
     else if(check(buffer,"PWD")||check(buffer,"XPWD"))
     {
+		writeLogger("PWD. \n");
 	  sprintf(line, "257 \"%s\" \n", globalPath);
       aConn->Send(line);
     }
@@ -403,10 +408,12 @@ void process(CSocket2* aConn)
 	//TYPE: I binary data by default
     else if(check(buffer,"TYPE"))
     {
+		writeLogger("TYPE. \n");
       aConn->Send("200 Switching to Binary mode.\r\n");
     }
     else if(check(buffer,"PORT"))
     {
+		writeLogger("PORT. \n");
       u32 h1,h2,h3,h4,p1,p2;
       sscanf(buffer+5,"%3u,%3u,%3u,%3u,%3u,%3u",&h1,&h2,&h3,&h4,&p1,&p2);
       sprintf(address,"%u.%u.%u.%u",h1,h2,h3,h4);
@@ -415,6 +422,7 @@ void process(CSocket2* aConn)
     }
     else if(check(buffer,"LIST"))
     {
+		writeLogger("LIST. \n");
 		aConn->SetNonBlock(false); //Set client's command socket blocking now, otherwise file connection closes too early.
 		
       	aConn->Send("150 Opening connection\r\n");
@@ -503,10 +511,12 @@ WoopsiTemplateProc->scrollingBoxLogger->appendText(WoopsiString(scrollingBoxLogg
 	}
     else if(check(buffer,"RETR /\r\n"))
     {
+		writeLogger("RETR /\r\n");
       aConn->Send("550 File not found\r\n");
     }
     else if(check(buffer,"RETR"))
     {
+		writeLogger("RETR. \n");
       aConn->Send("150 Opening BINARY mode data connection\r\n");
       CSocket2* data=NULL;
       if(passive)
@@ -546,17 +556,20 @@ WoopsiTemplateProc->scrollingBoxLogger->appendText(WoopsiString(scrollingBoxLogg
     }
     else if(check(buffer,"QUIT"))
     {
+		writeLogger("QUIT. \n");
       aConn->Send("221 goodbye\r\n");
       break;
     }
     else if(check(buffer,"REST"))
     {
+		writeLogger("REST. \n");
       sscanf(buffer+5,"%u",&restore);
       sprintf(line,"350 Restarting at %u. Send RETR to initiate transfer\r\n",restore);
       aConn->Send(line);
     }
     else if(check(buffer,"PASV"))
     {
+		writeLogger("PASV. \n");
       sprintf(line,"227 Entering Passive Mode (%s,15,160)\r\n",(char*)&DSServerIP);
       size_t lineLen=strlen(line);
       for(size_t ii=0;ii<lineLen;++ii) if(line[ii]=='.') line[ii]=',';
@@ -565,10 +578,12 @@ WoopsiTemplateProc->scrollingBoxLogger->appendText(WoopsiString(scrollingBoxLogg
     }
     else if(check(buffer,"NOOP"))
     {
+		writeLogger("NOOP. \n");
       aConn->Send("200 OK\r\n");
     }
     else if(check(buffer,"CWD"))
     {
+		writeLogger("CWD. \n");
 		char * baseDir = getFtpCommandArg("CWD", buffer, 0);
 		
 		if(strncmpi((char*)baseDir, "..", 2) == 0){
@@ -601,6 +616,7 @@ WoopsiTemplateProc->scrollingBoxLogger->appendText(WoopsiString(scrollingBoxLogg
     }
 	else if(check(buffer,"STOR"))
     {
+		writeLogger("STOR. \n");
       char * fileReceived = getFtpCommandArg("STOR", buffer, 0);
 
 		char * curPath = (char *)&globalPath[0];
@@ -654,6 +670,7 @@ WoopsiTemplateProc->scrollingBoxLogger->appendText(WoopsiString(scrollingBoxLogg
 
 	else if(check(buffer,"DELE"))
     {
+		writeLogger("DELE. \n");
 		char * fnameToDelete = getFtpCommandArg("DELE", buffer, 0);
 		char * curPath = (char *)&globalPath[0];
 		char fnameFull[256];
@@ -671,6 +688,7 @@ WoopsiTemplateProc->scrollingBoxLogger->appendText(WoopsiString(scrollingBoxLogg
 	//Rename commands
 	else if(check(buffer,"RNFR"))
     {      
+		writeLogger("RNFR. \n");
 		aConn->SetNonBlock(false); //Set data socket blocking now, otherwise file connection closes too early.
 
 		char * originalFileExist = getFtpCommandArg("RNFR", buffer, 0);
@@ -690,6 +708,7 @@ WoopsiTemplateProc->scrollingBoxLogger->appendText(WoopsiString(scrollingBoxLogg
 	
 	else if(check(buffer,"RNTO"))
     {
+		writeLogger("RNTO. \n");
 		char * targetFileToRename = getFtpCommandArg("RNTO", buffer, 0);
 		char fnameFull[256];
 		strcpy(fnameFull, "0:");
@@ -706,6 +725,7 @@ WoopsiTemplateProc->scrollingBoxLogger->appendText(WoopsiString(scrollingBoxLogg
 
 	else if(check(buffer,"MKD"))
     {
+		writeLogger("MKD. \n");
 		char * targetDirToCreate = getFtpCommandArg("MKD", buffer, 0);
 		char dirNameFull[256];
 		strcpy(dirNameFull, "/");
@@ -722,6 +742,7 @@ WoopsiTemplateProc->scrollingBoxLogger->appendText(WoopsiString(scrollingBoxLogg
 
 	else if( check(buffer,"RMD") || check(buffer,"XRMD") )
     {
+		writeLogger("RMD. \n");
 		char * targetDirToRemove = getFtpCommandArg("RMD", buffer, 0);
 		memset(dirNameFull, 0, sizeof(dirNameFull));
 		strcpy(dirNameFull, "0:");
@@ -749,7 +770,8 @@ WoopsiTemplateProc->scrollingBoxLogger->appendText(WoopsiString(scrollingBoxLogg
     {
       aConn->Send("500 command not recognized\r\n");
     }
-  
+	
+	
 	HandleTGDSThreadsAndWait(); //go to Sleep to save CPU cycles on timed interrupts
   }
 

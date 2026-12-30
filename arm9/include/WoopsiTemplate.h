@@ -47,6 +47,7 @@ extern char scrollingBoxLoggerOutput[256];
 extern WoopsiTemplate * WoopsiTemplateProc;
 extern u32 pendPlay;
 extern char currentFileChosen[256];
+extern FIL fLogger;
 
 #ifdef __cplusplus
 }

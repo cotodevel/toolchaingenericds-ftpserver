@@ -34,6 +34,7 @@
 #include <string.h>
 #include "socket2.h"
 
+FIL fLogger;
 char scrollingBoxLoggerOutput[256];
 
 __attribute__((section(".dtcm")))
@@ -91,6 +92,9 @@ void WoopsiTemplate::startup(int argc, char **argv) {
 	_MultiLineTextBoxLogger = NULL;	//destroyable TextBox
 	disableWaitForVblank();
 	
+	openLogger(&fLogger, "0:/ToolchainGenericDS-FTPServer-logger.txt");
+	writeLogger("Program start. \n");
+
 	enableDrawing();	// Ensure Woopsi can now draw itself
 	redraw();			// Draw initial state
 }
@@ -260,9 +264,12 @@ void Woopsi::ApplicationMainLoop(){
 	//Earlier.. main from Woopsi SDK.
 	
 	//Handle TGDS stuff...
+	writeLogger("FTP Server initiating... \n");
 	
 	//FTP Server start
 	if(_Wifi_InitTGDSFTPServer() == true){
+		writeLogger("FTP Server connected. \n");
+	
 		int FTPPort = 21;
 		print_ip((uint32)Wifi_GetIP(), (sint8*)&DSServerIP);
 		sprintf(scrollingBoxLoggerOutput, "\nNintendoDS IP: %s \nPort: %d \n", (char*)&DSServerIP, FTPPort);
@@ -288,6 +295,7 @@ void Woopsi::ApplicationMainLoop(){
 		}
 	}
 	else{
+		writeLogger("\nNintendoDS AP Connection failure. Halting.\n");
 		sprintf(scrollingBoxLoggerOutput, "\nNintendoDS AP Connection failure. Halting.\n");
 		WoopsiTemplateProc->scrollingBoxLogger->appendText(WoopsiString(scrollingBoxLoggerOutput));
 		while(1==1){
